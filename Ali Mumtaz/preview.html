@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Preview &mdash; AI-Based Resume</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/templates.css" />
+</head>
+<body>
+  <nav class="nav no-print">
+    <a href="index.html" class="nav__brand">AI-Based Resume</a>
+    <div class="nav__links">
+      <a href="index.html">Home</a>
+      <a href="builder.html">Builder</a>
+      <a href="analyzer.html">Analyzer</a>
+      <a href="preview.html">Preview</a>
+    </div>
+  </nav>
+
+  <div class="preview-toolbar no-print">
+    <a href="builder.html" class="btn btn--secondary btn--sm">← Edit</a>
+    <button id="printBtn"  class="btn btn--primary btn--sm">🖨 Print / Save as PDF</button>
+    <a href="analyzer.html" class="btn btn--secondary btn--sm">Analyze →</a>
+  </div>
+
+  <main id="previewMount" style="padding: 2rem 1rem;"></main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/templates.js"></script>
+  <script>
+    (function () {
+      const mount = document.getElementById('previewMount');
+      if (!ResumeStorage.exists()) {
+        mount.innerHTML = '<div class="panel" style="max-width:600px;margin:3rem auto;text-align:center;">' +
+          '<h2 class="panel__title" style="border-bottom:none;text-align:center;">No resume yet</h2>' +
+          '<p style="color:var(--color-muted);margin-bottom:1rem;">Build and save your resume first.</p>' +
+          '<a href="builder.html" class="btn btn--primary">Go to Builder</a></div>';
+        return;
+      }
+      mount.innerHTML = ResumeTemplates.render(ResumeStorage.load());
+    })();
+    document.getElementById('printBtn').addEventListener('click', function () {
+      window.print();
+    });
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>

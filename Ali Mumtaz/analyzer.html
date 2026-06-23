@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Analyzer &mdash; AI-Based Resume</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <a href="index.html" class="nav__brand">AI-Based Resume</a>
+      <div class="nav__links">
+        <a href="index.html">Home</a>
+        <a href="builder.html">Builder</a>
+        <a href="analyzer.html">Analyzer</a>
+        <a href="preview.html">Preview</a>
+      </div>
+    </nav>
+
+    <main class="analyzer">
+      <!-- ── Input column ─────────────────────────────────────── -->
+      <section class="analyzer__input">
+        <div class="panel">
+          <h2 class="panel__title">Job Description</h2>
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--color-muted);
+              margin-bottom: 0.75rem;
+            "
+          >
+            Paste the full job description below. We'll match it against your
+            resume.
+          </p>
+
+          <div class="form-group">
+            <textarea
+              id="jdInput"
+              rows="14"
+              placeholder="Paste the complete job description here..."
+            ></textarea>
+          </div>
+
+          <!-- New Upload Section -->
+          <div style="margin: 1rem 0">
+            <label
+              style="display: block; margin-bottom: 0.5rem; font-weight: 500"
+            >
+              Or Upload Your Resume:
+            </label>
+            <button id="uploadResumeBtn" class="btn btn--secondary">
+              ↑ Upload Resume (PDF, DOCX, TXT)
+            </button>
+            <input
+              type="file"
+              id="resumeFileInput"
+              accept=".pdf,.docx,.txt"
+              style="display: none"
+            />
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+            <button id="runBtn" class="btn btn--primary">Analyze Resume</button>
+            <button id="sampleJdBtn" class="btn btn--secondary btn--sm">
+              Load Sample JD
+            </button>
+            <a href="builder.html" class="btn btn--secondary btn--sm"
+              >← Edit Resume</a
+            >
+          </div>
+
+          <div id="noResumeWarning" class="warn-banner" style="display: none">
+            No saved resume found. <a href="builder.html">Build one first</a>,
+            or click <em>Load Sample</em> in the builder.
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Results column ───────────────────────────────────── -->
+      <section class="analyzer__results">
+        <div
+          id="resultsPlaceholder"
+          class="panel"
+          style="text-align: center; color: var(--color-muted)"
+        >
+          <p style="font-size: 2.5rem; margin-bottom: 0.5rem">🎯</p>
+          <p>
+            Paste a job description and click <strong>Analyze Resume</strong> to
+            see your ATS score.
+          </p>
+        </div>
+        <div id="results" style="display: none"></div>
+      </section>
+    </main>
+
+    <script src="js/storage.js"></script>
+    <script src="js/phrase-bank.js"></script>
+    <script src="js/analyzer.js"></script>
+    <script src="js/suggestions.js"></script>
+    <script src="js/analyzer-page.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Upload Resume Script -->
+    <script>
+      const uploadBtn = document.getElementById("uploadResumeBtn");
+      const fileInput = document.getElementById("resumeFileInput");
+
+      uploadBtn.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const status = document.createElement("div");
+        status.style.marginTop = "0.5rem";
+        status.style.fontSize = "0.9rem";
+        uploadBtn.parentNode.appendChild(status);
+
+        status.textContent = `Processing ${file.name}...`;
+        status.style.color = "#0066ff";
+
+        try {
+          let resumeText = "";
+
+          if (
+            file.type === "application/pdf" ||
+            file.name.toLowerCase().endsWith(".pdf")
+          ) {
+            status.textContent =
+              "PDF support is limited. Please use .txt for best results.";
+            status.style.color = "orange";
+            return;
+          } else {
+            resumeText = await file.text();
+          }
+
+          // Store uploaded resume temporarily for analysis
+          if (typeof window.setUploadedResume === "function") {
+            window.setUploadedResume(resumeText, file.name);
+          } else {
+            // Fallback: save to localStorage
+            localStorage.setItem("uploadedResumeText", resumeText);
+            localStorage.setItem("uploadedResumeName", file.name);
+          }
+
+          status.textContent = `✅ ${file.name} uploaded successfully! Now paste JD and click Analyze.`;
+          status.style.color = "green";
+        } catch (err) {
+          status.textContent = "❌ Error reading file.";
+          status.style.color = "red";
+          console.error(err);
+        }
+      });
+    </script>
+  </body>
+</html>

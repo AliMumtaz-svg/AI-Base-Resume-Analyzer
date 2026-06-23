@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Builder &mdash; AI-Based Resume</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/templates.css" />
+  </head>
+  <body>
+    <nav class="nav no-print">
+      <a href="index.html" class="nav__brand">AI-Based Resume</a>
+      <div class="nav__links">
+        <a href="index.html">Home</a>
+        <a href="builder.html">Builder</a>
+        <a href="analyzer.html">Analyzer</a>
+        <a href="preview.html">Preview</a>
+      </div>
+    </nav>
+
+    <div id="builderRoot" class="builder">
+      <!-- ── Form column ──────────────────────────────────────── -->
+      <aside class="builder__form">
+        <div class="form-toolbar">
+          <button id="saveBtn" class="btn btn--primary btn--sm">Save</button>
+          <button id="loadBtn" class="btn btn--secondary btn--sm">
+            Reload
+          </button>
+          <button id="sampleBtn" class="btn btn--secondary btn--sm">
+            Load Sample
+          </button>
+          <button id="clearBtn" class="btn btn--danger btn--sm">Clear</button>
+
+          <!-- New Upload Button -->
+          <button id="uploadBtn" class="btn btn--secondary btn--sm">
+            ↑ Upload Resume
+          </button>
+
+          <button id="exportBtn" class="btn btn--accent btn--sm">
+            Export PDF →
+          </button>
+          <button id="analyzeBtn" class="btn btn--accent btn--sm">
+            Analyze →
+          </button>
+        </div>
+
+        <div id="statusBar" class="status-bar"></div>
+
+        <!-- Rest of your HTML remains exactly the same -->
+        <div class="form-group">
+          <label for="templateSelect">Template</label>
+          <select id="templateSelect"></select>
+        </div>
+
+        <details class="section" open>
+          <summary>Contact Info</summary>
+          <div class="form-group">
+            <label>Full name</label><input id="contact_name" type="text" />
+          </div>
+          <div class="form-group">
+            <label>Professional title</label
+            ><input
+              id="contact_title"
+              type="text"
+              placeholder="e.g. Software Engineer"
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label><input id="contact_email" type="email" />
+            </div>
+            <div class="form-group">
+              <label>Phone</label><input id="contact_phone" type="tel" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Location</label><input id="contact_location" type="text" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>LinkedIn</label><input id="contact_linkedin" type="text" />
+            </div>
+            <div class="form-group">
+              <label>Website</label><input id="contact_website" type="text" />
+            </div>
+          </div>
+        </details>
+
+        <!-- All other sections remain unchanged -->
+        <details class="section" open>
+          <summary>Professional Summary</summary>
+          <div class="form-group">
+            <label>2–3 sentence summary</label>
+            <textarea
+              id="summary"
+              rows="4"
+              placeholder="Brief overview of your skills, experience, and what you're looking for."
+            ></textarea>
+          </div>
+        </details>
+
+        <details class="section" open>
+          <summary>Work Experience</summary>
+          <div id="expList"></div>
+          <button id="addExp" type="button" class="btn btn--secondary btn--sm">
+            + Add Experience
+          </button>
+        </details>
+
+        <details class="section">
+          <summary>Education</summary>
+          <div id="eduList"></div>
+          <button id="addEdu" type="button" class="btn btn--secondary btn--sm">
+            + Add Education
+          </button>
+        </details>
+
+        <details class="section">
+          <summary>Skills</summary>
+          <div class="form-group">
+            <label>Comma-separated</label>
+            <input
+              id="skillsInput"
+              type="text"
+              placeholder="JavaScript, React, Node.js, PostgreSQL"
+            />
+          </div>
+        </details>
+
+        <details class="section">
+          <summary>Projects</summary>
+          <div id="projList"></div>
+          <button id="addProj" type="button" class="btn btn--secondary btn--sm">
+            + Add Project
+          </button>
+        </details>
+
+        <details class="section">
+          <summary>Certifications</summary>
+          <div id="certList"></div>
+          <button id="addCert" type="button" class="btn btn--secondary btn--sm">
+            + Add Certification
+          </button>
+        </details>
+      </aside>
+
+      <!-- ── Live preview column ──────────────────────────────── -->
+      <section class="builder__preview">
+        <div class="preview-label">Live Preview</div>
+        <div id="preview"></div>
+      </section>
+    </div>
+
+    <!-- Hidden file input -->
+    <input
+      type="file"
+      id="resumeUpload"
+      accept=".pdf,.docx,.txt"
+      style="display: none"
+    />
+
+    <script src="js/storage.js"></script>
+    <script src="js/templates.js"></script>
+    <script src="js/builder.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Upload Feature Script -->
+    <script>
+      document.getElementById("uploadBtn").addEventListener("click", () => {
+        document.getElementById("resumeUpload").click();
+      });
+
+      document
+        .getElementById("resumeUpload")
+        .addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const statusBar = document.getElementById("statusBar");
+          statusBar.textContent = `Processing ${file.name}...`;
+          statusBar.style.color = "blue";
+
+          try {
+            let text = "";
+
+            if (file.type === "application/pdf" || file.name.endsWith(".pdf")) {
+              statusBar.textContent =
+                "PDF parsing not fully supported yet. Please use .txt for best results.";
+              statusBar.style.color = "orange";
+              return;
+            } else {
+              // For TXT and simple files
+              text = await file.text();
+            }
+
+            // Basic parsing (you can improve this later)
+            const lines = text
+              .split("\n")
+              .map((l) => l.trim())
+              .filter((l) => l);
+
+            // Very basic name detection (first non-empty line)
+            if (lines.length > 0) {
+              document.getElementById("contact_name").value = lines[0] || "";
+            }
+
+            // You can extend parsing logic here for email, phone, etc.
+
+            statusBar.textContent =
+              "Resume uploaded successfully! Review and edit fields.";
+            statusBar.style.color = "green";
+
+            // Trigger live preview update if your app.js has a render function
+            if (typeof window.updatePreview === "function") {
+              window.updatePreview();
+            }
+          } catch (err) {
+            statusBar.textContent = "Error uploading file.";
+            statusBar.style.color = "red";
+            console.error(err);
+          }
+        });
+    </script>
+  </body>
+</html>
